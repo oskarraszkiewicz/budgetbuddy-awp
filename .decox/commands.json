@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "servers": [],
+  "tasks": [
+    {
+      "id": "build-frontend",
+      "label": "",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "env": {
+        "NEXT_TELEMETRY_DISABLED": "1"
+      }
+    }
+  ]
+}
