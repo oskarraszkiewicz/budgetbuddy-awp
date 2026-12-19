@@ -1,16 +1,18 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #1d302d;
-  background: #f5f8f6;
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #087762;
+  --color-muted: #60736f;
+  --color-line: #e0e8e4;
 }
 
-main {
-  max-width: 40rem;
-  margin: 12vh auto;
-  padding: 1.5rem;
+@layer base {
+  body { @apply bg-[#f5f7f6] text-[15px] text-[#172f2c]; }
+  button, select { @apply cursor-pointer; }
+  select, input { @apply rounded-xl border border-line bg-white px-3.5 py-2.5; }
+  label { @apply grid gap-1.5; }
 }
 
-a {
-  color: #176653;
+@layer components {
+  .primary { @apply flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 font-semibold text-white hover:bg-[#065949]; }
 }
