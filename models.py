@@ -10,6 +10,12 @@ class User(SQLModel, table=True):
     password_hash: str
 
 
+class LoginSession(SQLModel, table=True):
+    token_hash: str = Field(primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    expires_at: int = Field(sa_type=BigInteger)
+
+
 class Category(SQLModel, table=True):
     __table_args__ = (UniqueConstraint("user_id", "name"),)
     id: int | None = Field(default=None, primary_key=True)
