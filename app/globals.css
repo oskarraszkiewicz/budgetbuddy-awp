@@ -1,18 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #087762;
-  --color-muted: #60736f;
-  --color-line: #e0e8e4;
+  --color-brand: light-dark(#087762, #65dec0);
+  --color-muted: light-dark(#60736f, #abc0ba);
+  --color-line: light-dark(#e0e8e4, #39534e);
+  --color-surface: light-dark(#fff, #192e2a);
+  --color-danger: light-dark(#b91c1c, #fca5a5);
 }
 
 @layer base {
-  body { @apply bg-[#f5f7f6] text-[15px] text-[#172f2c]; }
+  :root { color-scheme: light dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  body {
+    @apply text-[15px];
+    background: light-dark(#f5f7f6, #0f201d);
+    color: light-dark(#172f2c, #ebf5f1);
+  }
   button, select { @apply cursor-pointer; }
-  select, input { @apply rounded-xl border border-line bg-white px-3.5 py-2.5; }
+  select, input { @apply rounded-xl border border-line bg-surface px-3.5 py-2.5; }
   label { @apply grid gap-1.5; }
 }
 
 @layer components {
-  .primary { @apply flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 font-semibold text-white hover:bg-[#065949]; }
+  .primary { @apply flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 font-semibold text-surface hover:brightness-90; }
 }

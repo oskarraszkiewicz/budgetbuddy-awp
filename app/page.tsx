@@ -1,8 +1,8 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { Plus, Wallet, X } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Monitor, Moon, Plus, Sun, Wallet, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { createApi, type Category, type Transaction } from './api';
 
 const currency = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
@@ -12,6 +12,46 @@ function localDate(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+const themes = [
+  ['auto', 'Automatyczny', Monitor],
+  ['light', 'Jasny', Sun],
+  ['dark', 'Ciemny', Moon],
+] as const;
+
+function ThemeSwitch() {
+  const [theme, setTheme] = useState('auto');
+
+  useEffect(() => {
+    try {
+      const saved = document.documentElement.dataset.theme ?? localStorage.getItem('budgetbuddy.theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.dataset.theme = saved;
+        setTheme(saved);
+      }
+    } catch {}
+  }, []);
+
+  function choose(value: typeof themes[number][0]) {
+    setTheme(value);
+    document.documentElement.dataset.theme = value;
+    try {
+      localStorage.setItem('budgetbuddy.theme', value);
+    } catch {}
+  }
+
+  return (
+    <div role="group" aria-label="Motyw" className="flex rounded-xl border border-line bg-surface p-1">
+      {themes.map(([value, label, Icon]) => (
+        <button key={value} type="button" aria-label={label} title={label} aria-pressed={theme === value}
+          className="rounded-lg p-2 text-muted hover:not-aria-pressed:text-brand aria-pressed:bg-brand aria-pressed:text-surface"
+          onClick={() => choose(value)}>
+          <Icon size={16} />
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default function Home() {
@@ -92,13 +132,16 @@ export default function Home() {
 
   const income = entries.reduce((sum, t) => t.kind === 'income' ? sum + t.amount_minor : sum, 0);
   const spent = entries.reduce((sum, t) => t.kind === 'expense' ? sum + t.amount_minor : sum, 0);
-  const alert = error && <p role="alert" className="text-sm text-red-700">{error}</p>;
+  const alert = error && <p role="alert" className="text-sm text-danger">{error}</p>;
   const brand = <h1 className="flex items-center gap-2 text-xl font-bold"><Wallet className="text-brand" /> BudgetBuddy</h1>;
 
   if (!token) return (
     <main className="mx-auto max-w-sm px-4 py-16">
-      {brand}
-      <form className="mt-6 grid gap-4 rounded-2xl border border-line bg-white p-6" onSubmit={signIn}>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        {brand}
+        <ThemeSwitch />
+      </header>
+      <form className="mt-6 grid gap-4 rounded-2xl border border-line bg-surface p-6" onSubmit={signIn}>
         <h2 className="text-xl font-semibold">{register ? 'Nowe konto' : 'Logowanie'}</h2>
         <label>Email<input name="email" type="email" autoComplete="email" required /></label>
         <label>Hasło
@@ -117,13 +160,14 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">
-      <header className="flex items-center justify-between">
-        {brand}
+      <header className="flex flex-wrap items-center gap-3">
+        <div className="mr-auto">{brand}</div>
+        <ThemeSwitch />
         <button className="text-sm text-brand" disabled={busy}
           onClick={() => run(async () => { await api.logout(); reset(); })}>Wyloguj</button>
       </header>
       {!open && alert}
-      <section className="rounded-2xl bg-brand p-6 text-white">
+      <section className="rounded-2xl bg-brand p-6 text-surface">
         <h2>Bilans - {today.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' })}</h2>
         <strong className="text-4xl tracking-tight">{money(income - spent)}</strong>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
@@ -141,7 +185,7 @@ export default function Home() {
             <Dialog.Trigger className="primary" disabled={busy}><Plus size={18} /> Dodaj</Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 bg-black/40" />
-              <Dialog.Content className="fixed top-1/2 left-1/2 max-h-[90dvh] w-11/12 max-w-sm -translate-1/2 overflow-auto rounded-2xl bg-white p-6">
+              <Dialog.Content className="fixed top-1/2 left-1/2 max-h-[90dvh] w-11/12 max-w-sm -translate-1/2 overflow-auto rounded-2xl bg-surface p-6">
                 <div className="flex items-center justify-between">
                   <Dialog.Title className="text-lg font-semibold">Nowa transakcja</Dialog.Title>
                   <Dialog.Close aria-label="Zamknij" disabled={busy}><X size={20} /></Dialog.Close>
@@ -171,7 +215,7 @@ export default function Home() {
             </Dialog.Portal>
           </Dialog.Root>
         </div>
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-white px-5">
+        <ul className="divide-y divide-line rounded-2xl border border-line bg-surface px-5">
           {!entries.length && <li className="py-5 text-muted">Brak transakcji w tym miesiącu.</li>}
           {entries.map(t => (
             <li key={t.id} className="flex justify-between gap-3 py-4">
